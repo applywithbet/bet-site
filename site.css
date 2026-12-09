@@ -403,9 +403,12 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 /* ---------- Narrower screens ---------- */
 /* Under 1280px the head is at least the first screen, as it is on a desktop, where the laptop runs past the fold
    (Karun, Dec 9: nothing of the next section under it). The laptop grows into the room, up to its full height; on a
-   tall tablet, where room is left after that, the copy and the laptop sit together in the middle of the screen. */
+   tall tablet, where room is left after that, the copy and the laptop sit together in the middle of the screen.
+   Measured on the large viewport (lvh), the screen with the browser's bars out of the way: iPhone Safari's toolbar
+   floats over the page, so the small viewport (svh) stops short of the screen's bottom and the next section showed
+   under the toolbar. */
 @media (max-width: 1279px) {
-  .hero { min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); justify-content: center; }
+  .hero { min-height: calc(100vh - 72px); min-height: calc(100lvh - 72px); justify-content: center; }
   .mac-stage { flex: 1 0 auto; max-height: calc(var(--mw) / 1.5); }
 }
 @media (min-width: 900px) and (max-width: 1279px) {
