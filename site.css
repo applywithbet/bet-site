@@ -401,6 +401,13 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 .trk-st.is-interviewing { background: var(--chip-purple); color: var(--chip-purple-ink); }
 
 /* ---------- Narrower screens ---------- */
+/* Under 1280px the head is at least the first screen, as it is on a desktop, where the laptop runs past the fold
+   (Karun, Dec 9: nothing of the next section under it). The laptop grows into the room, up to its full height; on a
+   tall tablet, where room is left after that, the copy and the laptop sit together in the middle of the screen. */
+@media (max-width: 1279px) {
+  .hero { min-height: calc(100vh - 72px); min-height: calc(100svh - 72px); justify-content: center; }
+  .mac-stage { flex: 1 0 auto; max-height: calc(var(--mw) / 1.5); }
+}
 @media (min-width: 900px) and (max-width: 1279px) {
   .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .tile-bloop { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); align-items: end; gap: 28px 48px; min-height: 0; }
@@ -421,8 +428,12 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
   .cos ul { justify-content: flex-start; }
 }
 @media (max-width: 639px) {
-  .hero { padding-top: 48px; }
-  .mac-stage { --mw: calc(100vw - 24px); height: calc(var(--mw) * 0.6); margin-top: 44px; }
+  /* On a phone the laptop is drawn large, its left edge on the bar's margin and the rest running off the right side of
+     the screen, so the desk on it reads at about half its real size instead of a quarter. It fills the first screen
+     under the copy and fades out at the bottom edge. The head reaches the screen's sides so it can cut the laptop
+     there without widening the page. */
+  .hero { margin-inline: -16px; padding: 48px 16px 0; overflow-x: clip; }
+  .mac-stage { --mw: calc((100vw - 16px) * 2.3); --pad: 0px; align-self: flex-start; height: auto; min-height: 240px; margin-top: 44px; overflow: clip; }
   .tile { display: flex; padding: 22px 20px 24px; border-radius: 26px; }
   .tile .scene { width: 100%; }
   .tile .scene-track { height: 180px; }
