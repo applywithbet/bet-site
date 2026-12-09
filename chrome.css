@@ -1,0 +1,52 @@
+/* The top bar on Careers, Privacy and Terms: the same bar as the main page (site.css), drawn without the design
+   system's glass so these pages' own styles and scripts are left as they were. The lockup, the page's places in the
+   middle, then the theme switch, Sign in and Add to Chrome; under 720px the places fold into a menu. Glass and a
+   hairline once the page scrolls (chrome.js). */
+.site-bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; height: calc(64px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); font: 400 0.9rem/1.5 var(--font-body); color: var(--ink); }
+@media (min-width: 1080px) { .site-bar { padding-left: max(28px, calc((100% - 1640px) / 2 + 28px)); padding-right: max(28px, calc((100% - 1640px) / 2 + 28px)); } }
+.site-pane { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+  background: color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent); }
+.site-bar.is-scrolled .site-pane { opacity: 1; }
+.site-bar a { text-decoration: none; }
+.site-brand { justify-self: start; display: flex; align-items: center; gap: 8px; height: 40px; color: var(--ink); }
+.site-logo { display: block; flex: none; width: 24px; height: 21px; }
+.site-logo svg { display: block; width: 100%; height: 100%; }
+.site-mark { font-family: var(--font-display); font-weight: var(--title-weight, 500); font-size: 1.28rem; line-height: 1; letter-spacing: -0.03em; }
+.site-nav { display: flex; align-items: center; gap: 4px; }
+.site-bar .site-link, .site-bar .site-demo { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; color: var(--ink); font-weight: 500; transition: background-color 0.2s ease; }
+.site-bar .site-link:hover { background: var(--glass-hover); }
+/* As on the main page: two bare icons with no casing (the theme switch, Sign in as a person), then Book a demo in
+   glass and Add to Chrome */
+.site-bar .site-account { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); transition: color 0.25s ease, background-color 0.25s ease; }
+.site-bar .site-account:hover { background: var(--glass-hover); color: var(--ink); }
+.site-bar .site-account .pxi { width: 18px; height: 18px; }
+.site-bar .site-demo { padding: 0 18px; background: linear-gradient(180deg, var(--glass-a), var(--glass-b)); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); box-shadow: var(--shadow-glass-sm); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
+.site-bar .site-demo:hover { background: linear-gradient(180deg, var(--glass-lens), var(--glass-b)); box-shadow: var(--shadow-glass-hover); transform: translateY(-1px) scale(1.03); }
+.site-bar .site-demo:active { transform: scale(0.95); transition-duration: 0.08s; }
+.site-bar .site-link[aria-current="page"] { background: var(--surface); box-shadow: 0 1px 2px rgb(20 16 40 / 0.06), 0 4px 14px -6px rgb(20 16 40 / 0.14); }
+.site-end { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.site-bar .theme-toggle { width: 40px; height: 40px; margin: 0; border-radius: 50%; }
+.site-bar .site-signin { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 500; transition: background-color 0.2s ease; }
+.site-bar .site-signin:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+.site-bar :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.site-link.is-menu-only, .site-menu { display: none; }
+.site-menu { align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgb(20 16 40 / 0.06); color: var(--ink); font: 500 0.9rem/1 var(--font-body); cursor: pointer; }
+.site-menu .pxi { width: 12px; height: 12px; transition: rotate 0.25s ease; }
+.site-menu[aria-expanded="true"] .pxi { rotate: 180deg; }
+.site-bar .site-signin, .site-bar .site-demo, .site-menu { white-space: nowrap; }
+@media (max-width: 1099px) { .site-bar .site-demo { display: none; } }
+@media (max-width: 719px) {
+  .site-bar { grid-template-columns: 1fr auto; }
+  .site-menu { display: inline-flex; }
+  .site-bar .theme-toggle, .site-bar .site-account { display: none; }
+  .site-bar .site-signin { padding: 0 16px; }
+  .site-nav { position: absolute; top: calc(100% - 4px); right: max(16px, env(safe-area-inset-right, 0px)); display: none; flex-direction: column; align-items: stretch; gap: 2px; min-width: 220px; padding: 8px;
+    border-radius: 22px; background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); box-shadow: 0 12px 40px -12px rgb(20 16 40 / 0.3), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
+  .site-nav.is-open { display: flex; animation: menu-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .site-nav .site-link { height: 44px; }
+  .site-link.is-menu-only { display: inline-flex; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+/* The footer's purple line, as on the main page */
+.sf-tagline .hl { color: var(--chip-purple-ink); }

@@ -1,0 +1,563 @@
+/* Bet: the mobile app section ("Doom scroll for jobs", <section class="pocket" id="phone">), lifted out of the
+   applywithbet.com landing page unchanged. Load it after design-system/tokens.css and design-system/bet.css; its
+   colours, fonts and glass come from the tokens there (the old page's own copies had the same names and values),
+   and the theme follows data-theme="light" | "dark" on <html>, or the system setting without it. Every rule is
+   scoped under .pocket, so nothing here reaches the rest of the page, and the section sets its own type, colour and
+   box sizing, so it doesn't lean on the page around it. phone.js (end of <body>) runs it. */
+
+/* ---- Base: what the old page's body and global rules gave the section ---- */
+.pocket {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.pocket, .pocket *, .pocket *::before, .pocket *::after { box-sizing: border-box; }
+
+/* Bet, the mascot the phone app draws (svg.bet.still): it stands still here, as it did in the old page's top bar */
+.pocket .bet { display: inline; vertical-align: baseline; width: 44px; height: 38.5px; flex: none; overflow: visible; }
+.pocket .bet .bet-body, .pocket .bet .eyes-open, .pocket .bet .eyes-shut, .pocket .bet .legs-a, .pocket .bet .legs-b { animation: none; }
+.pocket .bet .eyes-shut, .pocket .bet .legs-b { opacity: 0; }
+
+/* Liquid glass on the phone's bars (.ph-glass), the site's glass recipe. A glass piece is three layers. Under it, the
+   backdrop: blurred and saturated, and in Chromium on a desktop (phone.js) bent inward along the rim like the
+   curved edge of a lens and split a little into colours, while the middle stays frosted; other browsers keep the
+   frost. On it, the tint. Over it, the light: a hairline rim brightest nearest the light, a sheen under the same
+   light, a brighter band along the top edge and shade along the bottom where the glass is thick. The light sits top
+   left (--lg-x, --lg-y) and follows the mouse. */
+.pocket .ph-glass {
+  --lg-x: 28%; --lg-y: -12%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  background: linear-gradient(180deg, var(--glass-a), var(--glass-b));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-rim),
+    inset 0 -1px 1px var(--glass-rim-soft),
+    0 0 0 1px var(--glass-edge),
+    0 2px 6px -2px var(--glass-shadow),
+    0 12px 28px -16px var(--glass-shadow);
+}
+.pocket [data-bet-bent] { background: linear-gradient(180deg, color-mix(in srgb, var(--glass-a) 82%, transparent), color-mix(in srgb, var(--glass-b) 82%, transparent)); }   /* with the bend under it, the tint can be thinner */
+.pocket .ph-glass::before, .pocket .ph-glass::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.pocket .ph-glass::before {   /* the rim: a hairline, brightest nearest the light, with a steady glint top left and bottom right */
+  padding: 1px;
+  background:
+    radial-gradient(circle 220px at var(--lg-x) var(--lg-y), var(--glass-rim), transparent),
+    linear-gradient(118deg, var(--glass-rim), transparent 24% 76%, var(--glass-rim-soft));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.pocket .ph-glass::after {   /* the sheen under the light, a bright band along the top edge, shade along the bottom */
+  background: radial-gradient(circle 180px at var(--lg-x) var(--lg-y), var(--glass-rim-soft), transparent);
+  box-shadow: inset 0 10px 14px -14px var(--glass-rim), inset 0 -12px 16px -16px var(--glass-shadow);
+}
+.pocket .ph-lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }   /* the bend's SVG filters (phone.js) */
+
+/* Scroll reveals: the phone panel, the heading and the steps rise in the first time they come into view (.pk-pending
+   is set by phone.js on whatever starts below the first screen). Not with reduced motion. The section marks them
+   data-pk-reveal, its own name, so a page's [data-reveal] script and styles don't take them over. */
+@media (prefers-reduced-motion: no-preference) {
+  .pocket [data-pk-reveal] { transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--d, 0s); }
+  .pocket [data-pk-reveal].pk-pending { opacity: 0; transform: translateY(32px); }
+}
+
+/* Off screen, nothing animates: the endless little loops in the section (a pulse, a spinner) pause while it is out of
+   view (.pk-anim-off, set by phone.js), so the phone isn't redrawing what nobody can see while it scrolls. */
+.pocket.pk-anim-off, .pocket.pk-anim-off *, .pocket.pk-anim-off *::before, .pocket.pk-anim-off *::after { animation-play-state: paused !important; }
+
+/* Doom scroll for jobs (after Rogo's "The future of financial work"): an iPhone pinned on the left, in a panel
+   of the hero's colour field, and on the right the heading and four steps that scroll past it. The step level
+   with the phone reads at full strength (the rest at 30%, a 350ms fade) and the phone plays it. The iPhone is
+   drawn at 1px per point (a 432 x 904 device, 402 x 874 screen) and scaled by --ph-s, which the script fits
+   to the screen. Phones: the iPhone pins under the top bar and the steps scroll up beneath it. */
+.pocket {
+  --ph-s: 0.78;
+  --pp: 36px;                                   /* panel padding around the phone */
+  --ph-w: calc(432px * var(--ph-s));
+  --ph-h: calc(904px * var(--ph-s));
+  --panel-h: calc(var(--ph-h) + 2 * var(--pp));
+  --ph-top: max(92px, calc((100svh - var(--panel-h)) / 2));   /* pinned: centred, never under the top bar */
+  --hold: 58vh;                                 /* how much scrolling each demo gets */
+  --head-h: 64px;                               /* the heading's height (set by the script) */
+  margin-inline: 0;                             /* the page's column, edge to edge (the cards above end on the same lines) */
+  padding: clamp(32px, 6vh, 72px) 0 clamp(16px, 3vh, 40px);
+  scroll-margin-top: 80px;
+}
+.pocket .pocket-story { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.pocket .pocket-stage { position: sticky; top: var(--ph-top); flex: 0 1 52%; min-width: 0; }
+.pocket .pocket-text { flex: 0 1 40%; max-width: 500px; min-width: 0; }
+.pocket .pocket-h {                    /* the demos heading's type ("Future of / applying to jobs"), two lines like it */
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  text-wrap: wrap;             /* plain wrapping, as it had: a page's own h2 rule may ask for balance */
+}
+.pocket .pocket-h em { display: block; font-style: normal; color: var(--chip-purple-ink); }   /* emphasis is purple on Bet's pages */
+.pocket .pk-steps {
+  list-style: none;
+  margin: 0;
+  /* the first step's text starts centred on the phone as it pins; the last leaves with the phone */
+  padding: max(0px, calc(var(--panel-h) / 2 - var(--head-h) - var(--half1, 90px))) 0 max(0px, calc(var(--panel-h) / 2 - 80px));
+}
+/* Each step is a longer stretch of ordinary scrolling: its text pins beside the phone, centred on it, while
+   --hold more of the page goes by (the phone plays that demo meanwhile), then the next step slides up. */
+.pocket .pk-step {
+  position: relative;
+  opacity: 0.3;
+  transition: opacity 0.35s cubic-bezier(0.44, 0, 0.56, 1);
+}
+.pocket .pk-step::after { content: ""; display: block; height: var(--hold); }   /* the stretch is content, not padding: pinned text only travels within its step's content box */
+.pocket .pk-step:last-child::after { height: calc(var(--hold) * 0.7); }
+.pocket .pk-step.is-on { opacity: 1; }
+/* Centred on the phone by its own measured height (--half, set by the script), not by shifting it up: a shift
+   lets a taller next step ride up into the one before. The padding keeps a clear gap as one hands over to the next. */
+.pocket .pk-step-in { position: sticky; top: calc(var(--ph-top) + var(--panel-h) / 2 - var(--half, 90px)); display: grid; gap: 16px; padding-block: 28px; }
+.pocket .pk-step h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.pocket .pk-step p { margin: 0; max-width: 440px; font-size: 1.05rem; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+
+/* The panel behind the phone: the bento tile's box (24px corners, masked 1.5px hairline edge, the edge lighting
+   up around the pointer on desktop) filled with the hero's own field. The hero's four blobs, its centre veil and
+   its grain are redrawn here at the panel's scale: each blob's centre, radius and colour stops are the hero's
+   (in vmax there), measured against the panel's long side (--m, its height). Tokens follow the theme. */
+.pocket .phone-panel {
+  --mx: -999px; --my: -999px;  /* pointer position inside the panel (set by script) */
+  --m: var(--panel-h);
+  --tile-line: color-mix(in srgb, var(--hero-ink) 10%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: var(--panel-h);
+  border-radius: 24px;
+  background-color: var(--hero-base);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.6  0 0 0 0.056 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse calc(var(--m) * 0.59) calc(var(--m) * 0.44) at 50% 50%, color-mix(in srgb, var(--surface) 38%, transparent), color-mix(in srgb, var(--surface) 14%, transparent) 34%, transparent 62%),
+    radial-gradient(circle at calc(var(--m) * 0.13) calc(var(--m) * 0.07), var(--hero-a), color-mix(in srgb, var(--hero-a) 72%, transparent) calc(var(--m) * 0.178), transparent calc(var(--m) * 0.366)),
+    radial-gradient(circle at calc(100% - var(--m) * 0.11) calc(var(--m) * 0.11), var(--hero-b), color-mix(in srgb, var(--hero-b) 72%, transparent) calc(var(--m) * 0.178), transparent calc(var(--m) * 0.366)),
+    radial-gradient(circle at calc(var(--m) * 0.15) calc(100% - var(--m) * 0.03), var(--hero-c), color-mix(in srgb, var(--hero-c) 72%, transparent) calc(var(--m) * 0.178), transparent calc(var(--m) * 0.366)),
+    radial-gradient(circle at calc(100% - var(--m) * 0.19) calc(100% - var(--m) * 0.09), var(--hero-d), color-mix(in srgb, var(--hero-d) 72%, transparent) calc(var(--m) * 0.178), transparent calc(var(--m) * 0.366));
+  background-size: 160px 160px, auto, auto, auto, auto, auto;
+}
+.pocket .phone-panel::before,
+.pocket .phone-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--tile-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.pocket .phone-panel::after {
+  background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--primary) 75%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+@media (hover: hover) and (pointer: fine) { .pocket .phone-panel:hover::after { opacity: 1; } }
+
+/* The device. Silver aluminium on the light page, a dark finish on the dark one (tokens follow the theme toggle). */
+.pocket .phone-box { position: relative; width: var(--ph-w); height: var(--ph-h); }
+.pocket .iphone {
+  --ip-b0: #8b8780; --ip-b1: #f3f1ed; --ip-b2: #d2cfc9; --ip-b3: #bcb8b1; --ip-b4: #a5a19a; --ip-b5: #e4e1dc; --ip-b6: #7b7770;
+  --ip-edge: rgb(58 54 48 / 0.55);
+  --ip-ant: #dedcd7;
+  --ip-cc: #a19d95;
+  position: absolute;
+  left: 0; top: 0;
+  width: 432px; height: 904px;
+  transform: scale(var(--ph-s));
+  transform-origin: 0 0;
+  border-radius: 75px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 22px 36px -18px rgb(20 20 20 / 0.45), 0 64px 100px -36px rgb(20 20 20 / 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pocket .iphone {
+    --ip-b0: #18191c; --ip-b1: #6c6f76; --ip-b2: #404348; --ip-b3: #2f3135; --ip-b4: #25272a; --ip-b5: #575a60; --ip-b6: #121315;
+    --ip-edge: rgb(0 0 0 / 0.7); --ip-ant: #3b3d42; --ip-cc: #3a3d42;
+  }
+}
+:root[data-theme="dark"] .pocket .iphone {
+  --ip-b0: #18191c; --ip-b1: #6c6f76; --ip-b2: #404348; --ip-b3: #2f3135; --ip-b4: #25272a; --ip-b5: #575a60; --ip-b6: #121315;
+  --ip-edge: rgb(0 0 0 / 0.7); --ip-ant: #3b3d42; --ip-cc: #3a3d42;
+}
+.pocket .ip-frame { position: absolute; left: -4px; top: 0; width: 440px; height: 904px; overflow: visible; }
+.pocket .ip-screen { position: absolute; left: 15px; top: 15px; width: 402px; height: 874px; border-radius: 60px; overflow: hidden; background: #000; isolation: isolate; }
+.pocket .ip-glare {                    /* the cover glass: a faint sheen from the top left, and the screen's edge sinking into the bezel */
+  position: absolute;
+  left: 15px; top: 15px;
+  width: 402px; height: 874px;
+  border-radius: 60px;
+  pointer-events: none;
+  background: linear-gradient(116deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.035) 22%, transparent 40%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 5px rgb(0 0 0 / 0.2);
+}
+
+/* ---- The Bet app ---- */
+.pocket .ph-app { position: absolute; inset: 0; background: #000; font-family: var(--font-body); font-size: 15px; line-height: 1.3; color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+.pocket .ph-app svg.i { display: block; fill: currentColor; flex: none; }
+.pocket .ph-sys-font, .pocket .ph-status, .pocket .aw { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.pocket .ph-status {
+  position: absolute; z-index: 40;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  display: grid;
+  grid-template-columns: 1fr 126px 1fr;
+  align-items: center;
+  padding-top: 3px;
+  color: var(--ink);
+  pointer-events: none;
+  transition: color 0.35s ease;
+}
+.pocket .ph-time { justify-self: center; padding-left: 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.pocket .ph-sys { justify-self: center; display: flex; align-items: center; gap: 6px; padding-right: 10px; }
+.pocket .ph-sys svg { display: block; height: 12.5px; width: auto; }
+.pocket .ph-app.sheet-open .ph-status { color: #fff; }
+.pocket .ph-island { position: absolute; z-index: 41; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; }
+.pocket .ph-island::after { content: ""; position: absolute; right: 13px; top: 12.5px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #2b3650 0, #10141c 45%, #050608 75%); }
+.pocket .ph-homebar { position: absolute; z-index: 41; bottom: 8px; left: 50%; width: 138px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); transition: background-color 0.35s ease; }
+.pocket .ph-app.sheet-open .ph-homebar { background: #121214; }
+
+/* Liquid glass, from the top bar's tokens: .ph-glass is in the glass recipe above */
+.pocket .ph-main { position: absolute; inset: 0; overflow: hidden; border-radius: 44px; background: var(--bg); transform-origin: 50% 0; }
+.pocket .ph-dim { position: absolute; inset: 0; z-index: 30; background: rgb(0 0 0 / 0.28); opacity: 0; pointer-events: none; }
+.pocket .ph-view { position: absolute; inset: 0; transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.pocket .ph-trackview { opacity: 0; transform: translateX(32px); }
+.pocket .ph-main.show-track .ph-trackview { opacity: 1; transform: none; }
+.pocket .ph-main.show-track .ph-feedview { opacity: 0; transform: translateX(-32px); }
+
+/* Feed header */
+.pocket .ph-head { position: absolute; top: 58px; left: 20px; right: 20px; height: 50px; display: flex; align-items: center; gap: 10px; }
+.pocket .ph-head .bet { width: 32px; height: 28px; }
+.pocket .ph-head-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pocket .ph-head-t b { font-family: var(--font-display); font-weight: 700; font-size: 21px; line-height: 1.1; letter-spacing: -0.03em; }
+.pocket .ph-head-t span { font-size: 12.5px; color: var(--muted); }
+.pocket .ph-head-t span em { font-style: normal; color: var(--primary); font-weight: 500; }
+.pocket .ph-circle { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); }
+.pocket .ph-circle svg { width: 20px; height: 20px; }
+
+/* The feed: one job per screen, the next one showing under the tab bar */
+.pocket .ph-feed { position: absolute; left: 0; right: 0; top: 108px; bottom: 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 10px); mask-image: linear-gradient(transparent, #000 10px); }
+.pocket .ph-feed::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 140px; background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 94%, transparent) 46%, var(--bg)); pointer-events: none; }
+.pocket .ph-cards { position: absolute; z-index: 1; left: 14px; right: 14px; top: 6px; will-change: transform; display: grid; gap: 12px; }
+.pocket .ph-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 642px;
+  border-radius: 30px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 30px -22px rgb(20 20 20 / 0.35);
+  transform-origin: 50% 115%;
+}
+.pocket .ph-card::after {              /* the deeper shadow of a card being dragged: it fades in as opacity, which stays smooth */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 28px 50px -20px rgb(20 20 20 / 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.pocket .ph-cards > .ph-card:first-child { will-change: transform; }
+.pocket .ph-card.is-lift::after { opacity: 1; }
+.pocket .ph-card-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 20px 20px 0;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+.pocket .ph-co { display: flex; align-items: center; gap: 12px; }
+.pocket .ph-logo {
+  --sz: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sz); height: var(--sz);
+  border-radius: calc(var(--sz) * 0.27);
+  background: var(--lg-bg);
+  color: var(--lg-fg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);   /* keeps white tiles on white and dark tiles on dark */
+}
+.pocket .ph-logo svg { width: 56%; height: 56%; }
+.pocket .ph-co-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pocket .ph-co-t b { font-weight: 500; font-size: 15.5px; }
+.pocket .ph-co-t span { font-size: 12.5px; color: var(--muted); }
+.pocket .ph-save { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--ink); }
+.pocket .ph-save svg { width: 19px; height: 19px; }
+.pocket .ph-title { margin: 16px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 25px; line-height: 1.14; letter-spacing: -0.035em; text-wrap: balance; }
+.pocket .ph-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.pocket .ph-meta > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.pocket .ph-meta svg { width: 16px; height: 16px; }
+.pocket .ph-fit { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 14px; border-radius: 18px; background: var(--tint); }
+.pocket .ph-ring { position: relative; flex: none; width: 52px; height: 52px; color: var(--primary); }
+.pocket .ph-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.pocket .ph-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--ink); }
+.pocket .ph-ring b small { font-size: 10px; font-weight: 500; margin: 3px 0 0 1px; }
+.pocket .ph-fit-t { display: grid; gap: 3px; min-width: 0; }
+.pocket .ph-fit-t b { font-weight: 500; font-size: 14.5px; }
+.pocket .ph-fit-t span { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pocket .ph-fit-t span svg { width: 13px; height: 13px; color: var(--chip-green-ink); }
+.pocket .ph-sec { margin: 16px 0 0; font-weight: 500; font-size: 14px; color: var(--ink); }
+.pocket .ph-p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.pocket .ph-ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.pocket .ph-ul li { position: relative; padding-left: 15px; }
+.pocket .ph-ul li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.pocket .ph-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.pocket .ph-tags span { padding: 5px 11px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ink) 8%, transparent); font-size: 12.5px; font-weight: 500; }
+.pocket .ph-acts { display: flex; gap: 10px; padding: 10px 16px 16px; }
+.pocket .ph-x { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 10%, transparent), 0 6px 14px -8px rgb(0 0 0 / 0.25); }
+.pocket .ph-x svg { width: 22px; height: 22px; }
+.pocket .ph-go {                       /* the site's dark pill button with its arrow circle */
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 8px 0 22px;
+  border-radius: 999px;
+  background: var(--hero-ink);
+  color: var(--hero-base);
+  font-weight: 500;
+  font-size: 16px;
+  box-shadow: 0 8px 22px -10px rgb(20 20 20 / 0.6);
+}
+.pocket .ph-go i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--hero-base) 18%, transparent); }
+.pocket .ph-go svg { width: 18px; height: 18px; }
+
+/* What a swipe reveals behind the card: pass on the right, apply on the left */
+.pocket .ph-rv { position: absolute; z-index: 0; top: 268px; will-change: transform, opacity; display: grid; justify-items: center; gap: 8px; width: 118px; opacity: 0; pointer-events: none; }
+.pocket .ph-rv-pass { right: 4px; }
+.pocket .ph-rv-apply { left: 4px; }
+.pocket .ph-rv i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; }
+.pocket .ph-rv svg { width: 26px; height: 26px; }
+.pocket .ph-rv-pass i { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 10%, transparent), 0 10px 24px -12px rgb(0 0 0 / 0.35); }
+.pocket .ph-rv-apply i { background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--primary) 35%, transparent), 0 12px 26px -12px color-mix(in srgb, var(--primary) 55%, transparent); }
+.pocket .ph-rv-apply i .bet { width: 36px; height: 31.5px; }   /* the mascot, at its 16:14 pixel ratio */
+.pocket .ph-rv span { font-size: 12.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.pocket .ph-rv-apply span { color: var(--primary); }
+
+/* Tab bar: an iOS 26 style floating glass capsule, a lens on the current tab, and search on its own */
+.pocket .ph-tabbar { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: 26px; height: 62px; display: flex; gap: 10px; }
+.pocket .ph-tabs { position: relative; flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 4px; border-radius: 999px; }
+.pocket .ph-lens { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); transform: translateX(calc(100% * var(--t, 0))); transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.64, 1); }
+.pocket .ph-tab { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: var(--ink); transition: color 0.3s ease; }
+.pocket .ph-tab svg { width: 25px; height: 25px; }
+.pocket .ph-app .ph-tab svg.f, .pocket .ph-app .ph-tab.is-on svg.r { display: none; }
+.pocket .ph-app .ph-tab.is-on svg.f { display: block; }
+.pocket .ph-tab.is-on { color: var(--primary); }
+.pocket .ph-search { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; color: var(--ink); }
+.pocket .ph-search svg { width: 24px; height: 24px; }
+
+/* Touches, so the gestures read */
+.pocket .ph-cut { position: absolute; inset: 0; z-index: 39; background: var(--bg); opacity: 0; pointer-events: none; }   /* the dip between demos */
+.pocket .ph-touch { position: absolute; z-index: 50; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgb(255 255 255 / 0.5); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 4px 16px rgb(0 0 0 / 0.2); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+
+/* After applying, the Dynamic Island opens into a live alert, as iOS does, then closes again */
+.pocket .ph-toast { position: absolute; z-index: 42; top: 11px; left: 50%; width: 126px; height: 37px; margin-left: -63px; overflow: hidden; border-radius: 20px; background: #000; opacity: 0; }
+.pocket .ph-toast-c { display: flex; align-items: center; gap: 12px; width: 370px; height: 76px; padding: 0 18px 0 16px; color: #fff; white-space: nowrap; opacity: 0; }
+.pocket .ph-toast .ph-logo { --sz: 44px; box-shadow: none; }
+.pocket .ph-toast-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pocket .ph-toast-t b { font-size: 15px; font-weight: 600; }
+.pocket .ph-toast-t span { font-size: 12.5px; color: rgb(255 255 255 / 0.6); overflow: hidden; text-overflow: ellipsis; }
+.pocket .ph-toast-c > i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #30d158; color: #000; }
+.pocket .ph-toast-c > i svg { width: 17px; height: 17px; }
+
+/* Tracker */
+.pocket .ph-tv { padding: 60px 16px 0; }
+.pocket .ph-tv-h { margin: 6px 4px 0; font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; }
+.pocket .ph-tv-sub { margin: 4px 4px 0; font-size: 13.5px; color: var(--muted); }
+.pocket .ph-next { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
+.pocket .ph-next > i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--chip-green); color: var(--chip-green-ink); }
+.pocket .ph-next > i svg { width: 20px; height: 20px; }
+.pocket .ph-next-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pocket .ph-next-t b { font-size: 14.5px; font-weight: 500; }
+.pocket .ph-next-t span { font-size: 12.5px; color: var(--muted); }
+.pocket .ph-next .ph-logo { --sz: 34px; }
+.pocket .ph-seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; padding: 3px; border-radius: 999px; background: var(--tint); }
+.pocket .ph-seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.pocket .ph-seg span { position: relative; display: flex; align-items: center; justify-content: center; height: 32px; font-size: 13px; font-weight: 500; }
+.pocket .ph-seg span small { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+.pocket .ph-list { list-style: none; margin: 14px 0 0; padding: 0; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); overflow: hidden; }
+.pocket .ph-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.pocket .ph-row + .ph-row::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; height: 1px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.pocket .ph-row .ph-logo { --sz: 40px; }
+.pocket .ph-row-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pocket .ph-row-t b { font-size: 14.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pocket .ph-row-t span { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.pocket .ph-row-t span.now { color: var(--primary); font-weight: 500; }
+.pocket .ph-row-t span.now::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: pk-ping 1.8s ease-out infinite; }
+.pocket .ph-chip { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.pocket .ph-chip.applied { background: var(--chip-blue); color: var(--chip-blue-ink); }
+.pocket .ph-chip.interview { background: var(--chip-green); color: var(--chip-green-ink); }
+.pocket .ph-chip.viewed { background: var(--chip-purple); color: var(--chip-purple-ink); }
+.pocket .ph-chip.closed { background: var(--tint); color: var(--muted); }
+
+/* ---- Applying: Bet's in-app browser opens the real application page (an Ashby form here) as an iOS sheet,
+   fills it in from the resume, and leaves it for the user to check and submit. The page keeps its own look. ---- */
+.pocket .ph-sheet { position: absolute; z-index: 32; left: 0; right: 0; top: 62px; bottom: 0; overflow: hidden; border-radius: 38px 38px 0 0; background: #fff; color: #17171c; box-shadow: 0 -10px 34px rgb(0 0 0 / 0.25); transform: translateY(105%); }
+.pocket .aw-grab { width: 36px; height: 5px; margin: 7px auto 0; border-radius: 3px; background: #d4d4d9; }
+.pocket .aw-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 50px; padding: 0 14px; }
+.pocket .aw-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f1f1f4; color: #2a2a30; }
+.pocket .aw-btn svg { width: 17px; height: 17px; }
+.pocket .aw-url { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 16px; border-radius: 999px; background: #f1f1f4; font-size: 14px; font-weight: 500; color: #2a2a30; }
+.pocket .aw-url svg { width: 12px; height: 12px; color: #6d6d75; }
+.pocket .aw-load { display: block; height: 2px; margin: 0 14px; border-radius: 1px; background: #0b57d0; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
+.pocket .aw-view { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow: hidden; border-top: 1px solid #ececf0; }
+.pocket .aw-page { position: relative; padding: 20px 22px 130px; opacity: 0; }
+.pocket .aw-brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.pocket .aw-brand svg { width: 22px; height: 22px; color: #5e6ad2; }
+.pocket .aw h1 { margin: 18px 0 0; font-family: var(--font-display); font-size: 23px; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; color: #0f0f12; text-wrap: balance; }   /* the display face and balance came from the old page's global h1 rule */
+.pocket .aw-meta { display: flex; flex-wrap: wrap; column-gap: 14px; margin: 6px 0 0; font-size: 13.5px; color: #6b6b74; }   /* space between the facts, no separator glyph */
+.pocket .aw-tabs { display: flex; gap: 22px; margin-top: 18px; border-bottom: 1px solid #e7e7ec; font-size: 14.5px; font-weight: 500; color: #6b6b74; }
+.pocket .aw-tabs span { padding-bottom: 10px; }
+.pocket .aw-tabs .on { color: #17171c; box-shadow: inset 0 -2px 0 #5e6ad2; }
+.pocket .aw-form { display: grid; gap: 16px; margin-top: 20px; }
+.pocket .aw-field { display: grid; gap: 6px; }
+.pocket .aw-field > label { font-size: 13.5px; font-weight: 600; color: #1d1d22; line-height: 1.35; }
+.pocket .aw-field > label i { font-style: normal; color: #d93025; margin-left: 2px; }
+.pocket .aw-in { position: relative; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border: 1px solid #d6d6dc; border-radius: 8px; background: #fff; font-size: 14.5px; color: #141418; transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.4s ease; }
+.pocket .aw-in .v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; clip-path: inset(0 100% 0 0); }
+.pocket .aw-in.is-focus { border-color: #0b57d0; box-shadow: 0 0 0 3px rgb(11 87 208 / 0.16); }
+.pocket .aw-in.is-filled { background: #f3f7ff; border-color: #bfd2f7; }
+.pocket .aw-in.is-filled .v { clip-path: none; }
+.pocket .aw-tag { margin-left: auto; flex: none; opacity: 0; transform: scale(0.6); transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.pocket .aw-tag .bet { display: block; width: 18px; height: 16px; }
+.pocket .aw-in.is-filled .aw-tag { opacity: 1; transform: none; }
+.pocket .aw-file { min-height: 54px; border-style: dashed; }
+.pocket .aw-file.is-filled { border-style: solid; }
+.pocket .aw-file .v { display: flex; align-items: center; gap: 10px; clip-path: none; opacity: 0; }
+.pocket .aw-file.is-filled .v { opacity: 1; }
+.pocket .aw-file .v svg { width: 26px; height: 26px; color: #d93025; }
+.pocket .aw-file .v b { display: block; font-size: 14px; font-weight: 600; }
+.pocket .aw-file .v small { display: block; font-size: 12px; color: #6b6b74; }
+.pocket .aw-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; min-height: 0; background: none; }
+.pocket .aw-opts.is-filled, .pocket .aw-opts.is-focus { background: none; box-shadow: none; }
+.pocket .aw-opt { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14.5px; transition: border-color 0.25s ease, background-color 0.25s ease; }
+.pocket .aw-opt::before { content: ""; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #b4b4bc; transition: border 0.2s ease; }
+.pocket .aw-opt.on { border-color: #bfd2f7; background: #f3f7ff; }
+.pocket .aw-opt.on::before { border: 5px solid #0b57d0; }
+.pocket .aw-ta { align-items: flex-start; min-height: 96px; padding: 10px 12px; }
+.pocket .aw-ta .v { white-space: normal; clip-path: none; line-height: 1.45; font-size: 14px; }
+.pocket .aw-note { margin: 2px 0 0; display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6b6b74; opacity: 0; transition: opacity 0.3s ease; }
+.pocket .aw-field.is-done .aw-note { opacity: 1; }
+.pocket .aw-note .bet { width: 16px; height: 14px; }
+.pocket .aw-submit { position: relative; display: grid; place-items: center; height: 46px; margin-top: 6px; border-radius: 8px; background: #5e6ad2; color: #fff; font-size: 15px; font-weight: 600; transition: transform 0.15s ease, filter 0.15s ease; }
+.pocket .aw-submit.is-press { transform: scale(0.98); filter: brightness(0.88); }
+.pocket .aw-submit .spin { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; opacity: 0; }
+.pocket .aw-submit.is-busy { color: transparent; }
+.pocket .aw-submit.is-busy .spin { opacity: 1; animation: pk-aw-spin 0.7s linear infinite; }   /* spins only while busy */
+@keyframes pk-aw-spin { to { transform: rotate(360deg); } }
+.pocket .aw-foot { margin: 4px 0 0; text-align: center; font-size: 12px; color: #9a9aa2; }
+.pocket .aw-done { position: absolute; z-index: 2; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 0 40px 120px; background: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.pocket .aw-done.on { opacity: 1; }
+.pocket .aw-done > i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #5e6ad2; color: #fff; transform: scale(0.6); transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.pocket .aw-done.on > i { transform: none; }
+.pocket .aw-done > i svg { width: 30px; height: 30px; }
+.pocket .aw-done b { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: #0f0f12; }
+.pocket .aw-done p { margin: 0; font-size: 14px; line-height: 1.45; color: #6b6b74; }
+
+/* Bet's bar over the page: filling in, then ready for review, then applied */
+.pocket .aw-bet { position: absolute; z-index: 3; left: 14px; right: 14px; bottom: 32px; display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 14px 0 12px; border-radius: 24px; color: var(--ink); font-family: var(--font-body); opacity: 0; }
+.pocket .ph-app .aw-bet { background: color-mix(in srgb, var(--surface) 90%, transparent); }   /* over the white page it must stay legible in both themes */
+.pocket .aw-bet .bet { width: 30px; height: 26px; }
+.pocket .aw-bet-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pocket .aw-bet-t b { font-size: 14px; font-weight: 500; }
+.pocket .aw-bet-t span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pocket .aw-bet-r { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; }
+.pocket .aw-bet-r svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.pocket .aw-bet-r svg.ring circle { fill: none; stroke-width: 3; }
+.pocket .aw-bet-r .trk { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
+.pocket .aw-bet-r .bar { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 81.7; stroke-dashoffset: 81.7; transition: stroke-dashoffset 0.35s ease; }
+.pocket .aw-bet-r .ok { opacity: 0; transform: scale(0.5); transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1); width: 32px; height: 32px; color: var(--chip-green-ink); }
+.pocket .aw-bet.is-ready .aw-bet-r .ok { opacity: 1; transform: none; }
+.pocket .aw-bet.is-ready .aw-bet-r svg.ring { opacity: 0; transition: opacity 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pocket .iphone *, .pocket .pk-step { transition: none !important; }
+  .pocket .ph-row-t span.now::before { animation: none; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .pocket { --hold: 52vh; }
+  .pocket .pocket-story { gap: 28px; }
+  .pocket .pocket-stage { flex-basis: 50%; }
+  .pocket .pocket-text { flex-basis: 44%; }
+  .pocket .pocket-h { font-size: 1.75rem; }   /* as the demos heading at this width */
+  .pocket .pk-step-in { gap: 12px; }
+  .pocket .pk-step p { font-size: 1rem; }
+}
+@media (max-width: 767px) {
+  .pocket {
+    --pp: 14px;
+    --ph-top: 76px;
+    padding: 36px 16px 8px;
+  }
+  .pocket .pocket-story { flex-direction: column; align-items: stretch; gap: 0; }
+  .pocket .pocket-text { display: contents; }
+  .pocket .pocket-h { order: -2; position: relative; z-index: 3; margin-bottom: 22px; font-size: 1.75rem; }
+  .pocket .pocket-h em { display: inline; }   /* one line on phones, as the demos heading is here */
+  .pocket .pocket-stage {              /* the phone pins under the top bar; the steps scroll up beneath it and fade out */
+    order: -1;
+    z-index: 2;
+    padding-bottom: 12px;
+    background: var(--bg);
+  }
+  .pocket .pocket-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 80px; background: var(--bg); pointer-events: none; }
+  .pocket .pocket-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 36px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+  .pocket .phone-panel { border-radius: 20px; }   /* the tiles' phone radius */
+  .pocket .pk-steps { padding: 0; }
+  .pocket .pk-step-in { gap: 10px; }
+  .pocket .pk-step h3 { font-size: 1.45rem; }
+  .pocket .pk-step p { font-size: 0.98rem; line-height: 1.5; }
+}
+@media (max-width: 767px) and (min-height: 561px) {
+  /* the text pins just under the phone instead of beside it */
+  .pocket { --hold: 60svh; }
+  .pocket .pk-step-in { top: calc(var(--ph-top) + var(--panel-h) + 12px + 22px); padding-block: 0 28px; }
+}
+@media (max-width: 767px) and (max-height: 560px) {   /* a phone on its side: nothing pins, the iPhone sits above the steps */
+  .pocket .pocket-stage { position: static; padding-bottom: 28px; }
+  .pocket .pocket-stage::before, .pocket .pocket-stage::after { display: none; }
+  .pocket .pk-step::after, .pocket .pk-step:last-child::after { height: 28px; }   /* nothing pins: a plain list */
+  .pocket .pk-step-in { position: static; padding-block: 0; }
+}
+
+/* The pulse beside the newest application in the tracker */
+@keyframes pk-ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+  100% { box-shadow: 0 0 0 7px transparent; }
+}
