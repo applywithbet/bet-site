@@ -34,8 +34,8 @@ body.landing { position: relative; margin: 0; background: var(--bg); color: var(
 .site-link:hover { background: var(--glass-hover); text-decoration: none; }
 .site-end { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .site-theme { width: 40px; height: 40px; }
-.landing .site-signin { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font-weight: 500; text-decoration: none; box-shadow: var(--shadow-pill); transition: background-color var(--dur, 0.2s) ease; }
-.landing .site-signin:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); text-decoration: none; }
+.landing .site-cta { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font-weight: 500; text-decoration: none; box-shadow: var(--shadow-pill); transition: background-color var(--dur, 0.2s) ease; }
+.landing .site-cta:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); text-decoration: none; }
 @media (max-width: 719px) { .site-nav { display: none; } .site-bar { grid-template-columns: 1fr auto; } }
 
 /* ---------- The page: one column on the desk's edges, just under the bar ---------- */
@@ -456,25 +456,18 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- The bar: Sign in beside the dark pill, the page you're on, and the menu under 720px ---------- */
-/* The bar's end: two bare icons with no casing (the theme switch, Sign in as a person), then Book a demo in glass
-   (data-bet-glass) and Add to Chrome */
-.landing .site-account { width: 40px; height: 40px; color: var(--muted); text-decoration: none; }
-.landing .site-account:hover { color: var(--ink); }
-.site-account .bet-pxi { width: 18px; height: 18px; }
-.landing .site-demo { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: var(--radius-pill); color: var(--ink); font-weight: 500; text-decoration: none; transition: transform 0.6s var(--ease-spring), background-color var(--dur, 0.2s) ease, box-shadow var(--dur, 0.2s) ease; }
+/* ---------- The bar: the dark pill (Book a demo), the page you're on, and the menu under 720px ---------- */
 /* The page you're on, or the part of this page you're in (chrome.js lights it as you scroll) */
 .landing .site-link[aria-current] { background: var(--glass-lens); box-shadow: var(--shadow-lens); }
 .site-link.is-menu-only, .site-menu { display: none; }
 .site-menu { align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--glass-lens); box-shadow: var(--shadow-lens); color: var(--ink); font: 500 0.9rem/1 var(--font-body); cursor: pointer; }
 .site-menu .bet-pxi { width: 12px; height: 12px; transition: rotate 0.25s ease; }
 .site-menu[aria-expanded="true"] .bet-pxi { rotate: 180deg; }
-.landing .site-signin, .landing .site-demo, .site-menu, .landing .go { white-space: nowrap; }
-@media (max-width: 1099px) { .landing .site-demo { display: none; } }
+.landing .site-cta, .site-menu, .landing .go { white-space: nowrap; }
 @media (max-width: 719px) {
   .site-menu { display: inline-flex; }
-  .site-theme, .landing .site-account { display: none; }
-  .landing .site-signin { padding: 0 16px; }
+  .site-theme { display: none; }
+  .landing .site-cta { padding: 0 16px; }
   /* The places drop under the bar as one glass panel */
   .site-nav { position: absolute; top: calc(100% - 4px); right: max(16px, env(safe-area-inset-right, 0px)); display: none; flex-direction: column; align-items: stretch; gap: 2px; min-width: 220px; padding: 8px;
     border-radius: var(--radius-panel, 22px); background: linear-gradient(180deg, var(--glass-a), var(--glass-b)); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8); box-shadow: var(--shadow-glass); }
@@ -484,9 +477,9 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
 
-/* ---------- The head's ways in: the dark pill, a glass pill beside it, and Sign in in words under them ---------- */
+/* ---------- The head's ways in: the dark pill, a glass pill beside it, and a short note under them ---------- */
 .hero-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-/* On the main page the pills sit straight under the title (no line between them), Sign in a step closer under the
+/* On the main page the pills sit straight under the title (no line between them), the note a step closer under the
    pills, and the laptop its own 72px below that */
 .hero h1 + .hero-acts { margin-top: 32px; }
 @media (max-width: 639px) { .hero h1 + .hero-acts { margin-top: 24px; } }

@@ -1,10 +1,6 @@
-// The parts every page of applywithbet.com shares, with no other script needed: the Add to Chrome links, the top
-// bar's glass once the page scrolls, the menu under 720px, and the copy-email pills.
-
-// The Chrome Web Store listing. Until it is live, every "Add to Chrome" ([data-store]) opens the web app, which
-// offers the extension; fill this in and they all go to the listing.
-const STORE_URL = "";
-if (STORE_URL) document.querySelectorAll("[data-store]").forEach((a) => { a.href = STORE_URL; a.target = "_blank"; a.rel = "noopener"; });
+// The parts every page of applywithbet.com shares, with no other script needed: the top bar's glass once the page
+// scrolls, the menu under 720px, and the copy-email pills. (Bet isn't in the Chrome Web Store yet, so no page has Add
+// to Chrome or Sign in.)
 
 // ---------- The entrance waits for a quiet first frame ----------
 // The main page's head moves in as it loads (site.css). If the page hasn't been painted yet, html.js-intro holds that

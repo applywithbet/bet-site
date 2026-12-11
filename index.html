@@ -32,9 +32,9 @@
 </head>
 <body class="bet-base bet-page landing" id="top">
 <!-- The top bar, on the desk's edges: the lockup; what people look for before they start (How it works and Get
-     started, each lit while you're in it, and the demo page's tour); then two bare icons (the theme switch, Sign in), Book a
-     demo in glass for career centers and teams, and the main way in, Add to Chrome. Under 720px the places, Book a
-     demo and Sign in fold into a menu. Glass and a hairline once the page scrolls. -->
+     started, each lit while you're in it, and the demo page's tour); then the theme switch as a bare icon and the main
+     way in, Book a demo (Bet isn't in the Chrome Web Store yet, so nothing here installs it or signs in). Under
+     720px the places fold into a menu. Glass and a hairline once the page scrolls. -->
 <header class="site-bar" id="siteBar">
   <span class="site-pane" data-bet-glass="still" aria-hidden="true"></span>
   <a class="site-brand" href="index.html#top" aria-label="Bet, home"><span class="site-logo" data-landing-mascot aria-hidden="true"></span><span class="site-mark" aria-hidden="true">bet</span></a>
@@ -42,14 +42,10 @@
     <a class="site-link" href="#how-it-works">How it works</a>
     <a class="site-link" href="demo.html#videos">Tour</a>
     <a class="site-link" href="#get-started">Get started</a>
-    <a class="site-link is-menu-only" href="demo.html">Book a demo</a>
-    <a class="site-link is-menu-only" href="https://app.applywithbet.com/app/">Sign in</a>
   </nav>
   <div class="site-end">
     <button class="bet-icon-btn bet-theme-toggle site-theme" id="siteTheme" type="button" aria-label="Switch between light and dark"></button>
-    <a class="bet-icon-btn site-account" href="https://app.applywithbet.com/app/" aria-label="Sign in" title="Sign in"><svg class="bet-pxi site-person" viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="3" y="0" width="3" height="1"/><rect x="2" y="1" width="5" height="1"/><rect x="2" y="2" width="5" height="1"/><rect x="2" y="3" width="5" height="1"/><rect x="3" y="4" width="3" height="1"/><rect x="2" y="6" width="5" height="1"/><rect x="1" y="7" width="7" height="1"/><rect x="0" y="8" width="9" height="1"/></svg></a>
-    <a class="site-demo" href="demo.html" data-bet-glass>Book a demo</a>
-    <a class="site-signin" href="https://app.applywithbet.com/app/" data-store>Add to Chrome</a>
+    <a class="site-cta" href="demo.html">Book a demo</a>
     <button class="site-menu" id="siteMenu" type="button" aria-expanded="false" aria-controls="siteNav">Menu<span data-landing-glyph="chevron-down"></span></button>
   </div>
 </header>
@@ -59,10 +55,10 @@
     <div class="hero-copy">
       <h1 id="heroTitle">Your job search, automated.</h1>
       <div class="hero-acts">
-        <a class="go" href="https://app.applywithbet.com/app/" data-store>Add to Chrome</a>
-        <a class="go is-ghost" href="demo.html" data-bet-glass>Book a demo</a>
+        <a class="go" href="demo.html">Book a demo</a>
+        <a class="go is-ghost" href="demo.html#videos" data-bet-glass>Watch the tour</a>
       </div>
-      <p class="hero-note">Already using Bet? <a href="https://app.applywithbet.com/app/">Sign in</a></p>
+      <p class="hero-note">Coming soon to the Chrome Web Store.</p>
     </div>
     <!-- The laptop, front on: the aluminium edge, the black glass with its notch and camera, and the screen. It rises
          into place and the screen wakes, then the desk on it is in use (landing.js): Apply with Bet on the top job,
@@ -279,18 +275,19 @@
   </div>
 </section>
 
-  <!-- Two ways in, side by side: for the job seeker (Add to Chrome, Sign in, and a look at the Tracker) and for career
-       centers and teams (Book a demo, or copy the email) -->
+  <!-- Two ways in, side by side: for the job seeker (Bet isn't in the Chrome Web Store yet: watch the tour, or email
+       us to hear the day it's out, and a look at the Tracker) and for career centers and teams (Book a demo, or copy
+       the email) -->
   <section class="ways" id="get-started" aria-labelledby="waysTitle">
-    <h2 class="ways-title" id="waysTitle" data-reveal>Ready when you are.</h2>
+    <h2 class="ways-title" id="waysTitle" data-reveal>Get started.</h2>
     <div class="ways-grid">
       <article class="way is-you" data-reveal style="--d:0.06s">
         <span class="way-tag">For job seekers</span>
-        <h3>Start applying today.</h3>
-        <p>Add Bet to Chrome, sign in with Google, and your first jobs are waiting.</p>
+        <h3>Coming soon to Chrome.</h3>
+        <p>Bet isn't in the Chrome Web Store yet. Watch the tour to see it at work, and email us to hear the day it's out.</p>
         <div class="way-acts">
-          <a class="go" href="https://app.applywithbet.com/app/" data-store>Add to Chrome</a>
-          <a class="go is-ghost" href="https://app.applywithbet.com/app/" data-bet-glass>Sign in</a>
+          <a class="go" href="demo.html#videos">Watch the tour</a>
+          <a class="go is-ghost" href="mailto:applywithbet@gmail.com?subject=Tell%20me%20when%20Bet%20is%20out" data-bet-glass>Email us</a>
         </div>
       <div class="trk" aria-hidden="true">
         <div class="trk-panel">
@@ -332,7 +329,6 @@
           <a href="#how-it-works">How it works</a>
           <a href="demo.html#videos">Demo videos</a>
           <a href="#phone">Mobile app</a>
-          <a href="https://app.applywithbet.com/app/" data-store>Add to Chrome</a>
         </div>
         <div class="sf-col" data-reveal style="--d:0.14s">
           <p class="sf-col-title">Company</p>
