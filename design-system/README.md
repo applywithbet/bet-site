@@ -73,7 +73,7 @@ Every icon is pixel art. There are no outline icon sets, no emoji and no sparkle
 - **Tile icons** (`icons/tile/`, `.bet-pi`): a 5x5 drawing on a 7x7 tile, `primary` on `primary-soft`, 21px or 14px. They label something: a list item, a tile title, a feature pill. Grey (`.bet-pi-muted`) until active.
 - They come alive a pixel at a time: they draw in the first time they're seen, glyphs turn blue on hover, tile icons redraw when their card is pointed at, and pairs swap (copy and tick, sun and moon, chevron down and up). With reduced motion they are simply there.
 - Draw new ones in the same grammar: square pixels, crisp edges, two-pixel stair-step diagonals, a draw order (`--i`) that follows the stroke. Check them at 21px; ideas that don't read at 5x5 (an envelope, a bell) get a different picture.
-- Glyphs added for the products: close, search, plus, minus, more, person, trash, pause, star, bookmark.
+- Glyphs added for the products: close, search, plus, minus, more, person, trash, pause, star, bookmark, undo, pencil, mail, gift.
 - Company logos stay the companies' own marks (`.bet-logo`), never redrawn or recoloured; with no mark, initials. Never invent a logo.
 - Bet's own actions show the crew member who does them, not a generic AI symbol: Bloop on "Apply with Bet", "Drafted by Bet", the marker on fields it filled and the status bar; Eco on the search and new jobs; Tango on the tracker and goals.
 
