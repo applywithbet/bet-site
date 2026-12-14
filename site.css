@@ -270,6 +270,48 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 .peek-cursor svg { display: block; width: 100%; height: 100%; transform-origin: 2px 2px; transition: transform 0.12s ease; }
 .peek-cursor path { fill: #111; stroke: #fff; stroke-width: 1.4px; stroke-linejoin: round; }
 .peek-cursor.is-down svg { transform: scale(0.86); }
+/* The application, in another tab (site.js): Apply with Bet opens it and Bet's panel in the corner fills it field by
+   field, a blue ring on the one it's on and green once it's in, the written answer left as a Draft. Then the pointer
+   presses Submit and it's back to the desk. Laid out on the desk's 1512px, over the whole screen, under the pointer. */
+.peek-app { position: absolute; z-index: 4; inset: 0; overflow: hidden; background: var(--surface); color: var(--ink); opacity: 0; visibility: hidden; transition: opacity 0.26s ease, visibility 0s linear 0.26s; }
+.peek-app.is-on { opacity: 1; visibility: visible; transition: opacity 0.26s ease; }
+.app-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 112px; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); }
+.app-head .peek-av { flex: none; width: 30px; height: 30px; border-radius: 9px; }
+.app-co { font-size: 16px; font-weight: 600; }
+.app-careers { font-size: 15px; color: var(--muted); }
+.app-main { width: 900px; padding: 36px 0 0 112px; box-sizing: content-box; }
+.app-where { margin: 0; font-size: 15px; line-height: 18px; color: var(--muted); }
+.app-title { margin: 8px 0 0; font-family: var(--font-display); font-weight: 500; font-size: 32px; line-height: 38px; letter-spacing: -0.03em; }
+.app-sec { margin: 24px 0 0; font-size: 17px; line-height: 20px; font-weight: 600; }
+.app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; margin-top: 14px; }
+.app-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.app-f.is-long { margin-top: 14px; }
+.app-l { display: flex; align-items: center; gap: 8px; height: 18px; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.app-box { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; overflow: hidden; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--field-line); font-size: 15px; white-space: nowrap; transition: background-color 0.25s ease, box-shadow 0.2s ease; }
+.app-f.is-long .app-box { align-items: flex-start; height: 64px; padding: 10px 14px; white-space: normal; line-height: 22px; }
+.app-box .bet-pxi { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.app-box .app-chev { margin-left: auto; }
+.app-v { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.15s ease; }
+.app-f.is-on .app-v, .app-f.is-done .app-v { opacity: 1; }
+.app-f.is-on .app-box { box-shadow: inset 0 0 0 2px var(--primary), 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
+.app-f.is-done .app-box { background: color-mix(in srgb, var(--chip-green) 62%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip-green-ink) 18%, transparent); }
+.app-draft { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--chip-purple); color: var(--chip-purple-ink); font-size: 12px; font-weight: 500; opacity: 0; transform: scale(0.8); transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.app-f.is-done .app-draft { opacity: 1; transform: none; }
+.app-send { display: inline-flex; align-items: center; gap: 8px; height: 44px; margin-top: 18px; padding: 0 22px; border-radius: var(--radius-pill); background: var(--ink); color: var(--on-ink); font-size: 15px; font-weight: 500; transition: transform 0.12s ease, background-color 0.25s ease, color 0.25s ease; }
+.app-send .bet-pxi { width: 16px; height: 16px; }
+.app-send.is-hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
+.app-send.is-down { transform: scale(0.95); }
+.app-send.is-sent { background: var(--chip-green); color: var(--chip-green-ink); }
+/* Bet's tab, as the extension shows it at the page's edge while it fills: the system's glass status bar (bet.css
+   .bet-statusbar), Bloop, what it's doing over the field it's on, and a ring that fills and turns into a tick. A little
+   larger than the extension's, since the whole screen is drawn small. Over the form as it scrolls, under the pointer. */
+.app-bet.bet-statusbar { position: absolute; z-index: 2; top: 80px; right: 28px; width: 330px; min-height: 76px; gap: 14px; padding: 14px 18px 14px 16px; border-radius: 22px; box-shadow: var(--shadow-glass); }
+.app-bet .bet { width: 38px; height: 33px; }
+.app-bet .bet-statusbar-text { gap: 3px; }
+.app-bet .bet-statusbar-text b { font-size: 16px; line-height: 20px; }
+.app-bet .bet-statusbar-text span { font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.app-bet .bet-statusbar-ring { width: 38px; height: 38px; }
+.app-bet .bet-statusbar-ring .ok { width: 32px; height: 32px; }
 /* ---------- What is Bet: the question left, the answer right ---------- */
 .what { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; padding: 40px 8px 0; }
 .what h2 { font-size: clamp(2.2rem, 3.8vw, 3.3rem); line-height: 1.05; letter-spacing: -0.035em; }

@@ -162,8 +162,9 @@ if (segs) segs.innerHTML = Array.from({ length: GOAL }, (_, i) => `<i class="pee
 
 // ---------- The desk in use ----------
 // Once the screen has woken, the pointer comes in and presses Apply with Bet on the top job. The job goes in
-// progress (Bet opens it in another tab and fills it), then it's applied: the button says so, the Tracker's week fills
-// a step, and the job leaves the list for the Tracker. Eco then brings in a new job at the top, marked New today,
+// progress and the screen cuts to its application, in another tab, where Bet fills each field from Maya's profile
+// and drafts the written answer; the pointer presses Submit and it's back to the desk. Then it's applied: the button
+// says so, the Tracker's week fills a step, and the job leaves the list for the Tracker. Eco then brings in a new job at the top, marked New today,
 // and the next round applies to that one. At the week's goal the bar shines and the rounds stop. Everything waits
 // while the laptop is off screen or the tab is hidden; with reduced motion the desk stays as drawn. The pointer and
 // the cards move by transforms the compositor runs, so the screen's motion takes nothing from the page's scrolling.
@@ -222,6 +223,102 @@ if (peek && cursor && list && stage && !matchMedia("(prefers-reduced-motion: red
     await Promise.all(all.map((a) => a.finished.catch(() => {})));
     all.forEach((a) => a.cancel());
   };
+  // The application, in another tab: built once, then filled in for each job (.peek-app in site.css). Maya's details,
+  // as on Bloop's card; the written answer is about the job.
+  const ME = [["First name", "Maya"], ["Last name", "Chen"], ["Email", "maya.chen@example.com"],
+    ["Phone", "(415) 555-0142"], ["Resume", "Maya Chen Resume.pdf", "document"], ["School", "University of Michigan"],
+    ["Degree", "B.S. Computer Science"], ["Graduation", "May 2027"], ["Authorized to work in the US?", "Yes", null, true]];
+  const WHY = {
+    Stripe: "I want to build the payments tools millions of businesses run on, and Stripe's new-grad program is where I'd learn it best.",
+    Airbnb: "I want to build the search and booking guests use on every trip, and Airbnb's new-grad program is where I'd learn it best.",
+    Databricks: "I want to build the data platform AI teams run on, and Databricks is where I'd learn it best.",
+    Plaid: "I want to build the APIs that connect apps to bank accounts, and Plaid is where I'd learn it best.",
+    Spotify: "I want to build the services behind playback and playlists, and Spotify is where I'd learn it best."
+  };
+  const app = document.createElement("div");
+  app.className = "peek-app";
+  app.setAttribute("aria-hidden", "true");
+  app.innerHTML = `<div class="app-head"><span class="peek-av"><img alt="" decoding="async"></span><span class="app-co"></span><span class="app-careers">Careers</span></div>
+    <div class="app-main">
+      <p class="app-where"></p>
+      <div class="app-title"></div>
+      <p class="app-sec">Apply for this job</p>
+      <div class="app-grid">${ME.map(([l, v, icon, pick]) => `<div class="app-f"><span class="app-l">${esc(l)}</span><span class="app-box"><span class="app-v">${icon ? glyph(icon) : ""}${esc(v)}</span>${pick ? `<span class="app-chev">${glyph("chevron-down")}</span>` : ""}</span></div>`).join("")}</div>
+      <div class="app-f is-long"><span class="app-l"><span class="app-q"></span><span class="app-draft">Draft</span></span><span class="app-box"><span class="app-v app-why"></span></span></div>
+      <span class="app-send">Submit application</span>
+    </div>
+    <aside class="app-bet bet-statusbar">${Bet.mascot({ cls: "is-still" })}<span class="bet-statusbar-text"><b class="app-bet-b"></b><span class="app-bet-s"></span></span><span class="bet-statusbar-ring app-bet-ring"><svg class="ring" viewBox="0 0 32 32"><circle class="trk" cx="16" cy="16" r="13" pathLength="100"/><circle class="bar" cx="16" cy="16" r="13" pathLength="100"/></svg><span class="ok">${glyph("check")}</span></span></aside>`;
+  peek.insertBefore(app, cursor);
+  const fields = [...app.querySelectorAll(".app-f")], send = app.querySelector(".app-send"), panel = app.querySelector(".app-bet");
+  const head = app.querySelector(".app-bet-b"), status = app.querySelector(".app-bet-s"), ring = app.querySelector(".app-bet-ring"), why = app.querySelector(".app-why");
+  // The page scrolls with Bet, as a real one does, so the field it's on, and then Submit, stay above the laptop's fade
+  // (site.css .mac-stage: solid to 55% of the stage, about 400 of the desk's pixels down the screen). The header stays.
+  const CLEAR = 400, main = app.querySelector(".app-main");
+  let scrolled = 0, scrolling = null;
+  const topOf = (el) => { let y = 0; for (let n = el; n && n !== app; n = n.offsetParent) y += n.offsetTop; return y; };
+  const scrollPage = (y, ms = 640) => {
+    y = Math.max(0, Math.round(y));
+    if (y === scrolled) return;
+    scrolling?.cancel();
+    scrolling = null;
+    if (!ms) { scrolled = y; main.style.transform = y ? `translateY(${-y}px)` : ""; return; }
+    const a = clock.track(main.animate([{ transform: `translateY(${-scrolled}px)` }, { transform: `translateY(${-y}px)` }], { duration: ms, easing: EASE_OUT, fill: "forwards" }));
+    scrolled = y; scrolling = a;
+    a.finished.then(() => { main.style.transform = `translateY(${-y}px)`; a.cancel(); }, () => {});
+  };
+  const reveal = (el) => { const bottom = topOf(el) + el.offsetHeight - scrolled; if (bottom > CLEAR) scrollPage(scrolled + bottom - CLEAR + 28); };
+  const fillApp = async (d) => {
+    const img = app.querySelector(".app-head img");
+    img.src = `logos/${d.logo}.png`;
+    fitLogo(img);
+    app.querySelector(".app-co").textContent = d.co;
+    app.querySelector(".app-where").textContent = d.where;
+    app.querySelector(".app-title").textContent = d.title;
+    app.querySelector(".app-q").textContent = `Why ${d.co}?`;
+    fields.forEach((f) => f.classList.remove("is-on", "is-done"));
+    why.textContent = "";
+    send.className = "app-send"; send.textContent = "Submit application";
+    // Bet's tab says what the extension's does (autofill/content.js tabState): filling and the field it's on, writing
+    // the answers, then ready for you to review with a tick
+    panel.classList.remove("is-ready");
+    head.textContent = "Filling in your application";
+    status.textContent = ME[0][0];
+    ring.style.setProperty("--p", 0);
+    scrollPage(0, 0);
+    app.classList.add("is-on");
+    glide({ x: 1060, y: 560 }, 900);
+    await wait(420);
+    // Field by field, then the written answer word by word
+    for (let i = 0; i < fields.length; i++) {
+      const f = fields[i];
+      f.classList.add("is-on");
+      reveal(f);
+      if (f.classList.contains("is-long")) {
+        head.textContent = "Writing your answers";
+        status.textContent = `Why ${d.co}?`;
+        const words = (WHY[d.co] || `I want to grow as an engineer on a team that ships work people use every day, and ${d.co} is where I'd learn it best.`).split(" ");
+        for (let w = 1; w <= words.length; w++) { why.textContent = words.slice(0, w).join(" "); await wait(26); }
+      } else { status.textContent = ME[i][0]; await wait(110); }
+      f.classList.replace("is-on", "is-done");
+      ring.style.setProperty("--p", Math.round(((i + 1) / fields.length) * 100));
+      await wait(40);
+    }
+    head.textContent = "Ready for you to review";
+    status.textContent = `Filled ${fields.length} fields`;
+    panel.classList.add("is-ready");
+    reveal(send);
+    await wait(760);
+    // Looked over, and sent
+    await glide(spot(send, 0.4, 0.55), 760);
+    send.classList.add("is-hover");
+    await wait(240);
+    await press(send);
+    send.classList.remove("is-hover"); send.classList.add("is-sent");
+    send.innerHTML = glyph("check") + "Submitted";
+    await wait(700);
+    app.classList.remove("is-on");
+    await wait(320);
+  };
   let next = 0;
   const round = async () => {
     const card = list.firstElementChild;
@@ -236,8 +333,10 @@ if (peek && cursor && list && stage && !matchMedia("(prefers-reduced-motion: red
     top.querySelector(".is-new")?.remove();
     top.insertAdjacentHTML("beforeend", '<span class="peek-chip is-in">In progress</span>');
     go.classList.remove("is-hover");
-    await glide({ x: at.x - 150, y: at.y + 96 }, 900);
-    await wait(1500);
+    await wait(520);
+    // The application, filled and sent
+    await fillApp({ ...card.dataset, ...card.job });
+    await wait(240);
     // Applied: the button says so, and the Tracker's week fills a step
     mark.classList.add("is-applied");
     mark.innerHTML = glyph("check") + "Applied";
@@ -259,6 +358,7 @@ if (peek && cursor && list && stage && !matchMedia("(prefers-reduced-motion: red
     const fresh = document.createElement("article");
     fresh.className = "peek-job is-live";
     fillCard(fresh, { ...d, when: "Posted today", fresh: "1" });
+    fresh.job = d;
     list.prepend(fresh);
     count(1);
     await open(fresh);

@@ -256,6 +256,9 @@
 }
 /* With the bend under it, the tint can be thinner so the lens shows through */
 [data-bet-bent] { background: linear-gradient(180deg, color-mix(in srgb, var(--glass-a) 82%, transparent), color-mix(in srgb, var(--glass-b) 82%, transparent)); }
+/* Glass that carries words over whatever is under it (a toast, the status bar) takes a thicker tint: dark glass over a
+   white page (a resume, an application form) turned mid grey and its words dropped under 2:1. It still frosts and bends. */
+.bet-toast, .bet-statusbar, .bet-toast[data-bet-bent], .bet-statusbar[data-bet-bent] { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 86%, transparent), color-mix(in srgb, var(--surface) 76%, transparent)); }
 .bet-glass::before, .bet-btn-ghost::before, .bet-pill::before, .bet-menu::before, .bet-toast::before, .bet-statusbar::before, .bet-role-apply::before, .bet-topbar::before, [data-bet-glass]::before,
 .bet-glass::after, .bet-btn-ghost::after, .bet-pill::after, .bet-menu::after, .bet-toast::after, .bet-statusbar::after, .bet-role-apply::after, .bet-topbar::after, [data-bet-glass]::after {
   --lg-x: inherit; --lg-y: inherit;
@@ -1299,6 +1302,8 @@ a.bet-row:hover, button.bet-row:hover, .bet-row.is-hover { background: var(--tin
   translate: -50% 0;
 }
 .bet-toast .bet-btn-quiet { color: var(--primary); }
+/* Words alone: the same room on both sides (the 8px is for a button's own padding) */
+.bet-toast:not(:has(button, a)) { padding-right: 20px; }
 .bet-toast:not(.is-on) { opacity: 0; transform: translateY(16px) scale(0.96); visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .bet-toast { transition: opacity 0.3s ease, transform var(--dur-open) var(--ease-out-soft), visibility 0s; }

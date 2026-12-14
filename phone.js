@@ -302,8 +302,14 @@
       ['vercel', 'Software Engineer, Next.js', 'applied', 'Applied', '4d ago'],
       ['duolingo', 'Software Engineer, Learning', 'closed', 'Closed', '1w ago']
     ];
+    // The next interview is always the coming Thursday (never a date that has passed).
+    var NEXT_THU = (function () {
+      var d = new Date();
+      d.setDate(d.getDate() + ((11 - d.getDay()) % 7 || 7));
+      return 'Thu, ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at 2:00 PM';
+    })();
     var trackerHTML = '<h4 class="ph-tv-h">Applications</h4><p class="ph-tv-sub">12 this week and 3 interviews</p>' +
-      '<div class="ph-next"><i>' + I('calendar-blank-fill') + '</i><span class="ph-next-t"><b>Technical screen with Stripe</b><span>Thu, Nov 19 at 2:00 PM</span></span>' + logo('stripe') + '</div>' +
+      '<div class="ph-next"><i>' + I('calendar-blank-fill') + '</i><span class="ph-next-t"><b>Technical screen with Stripe</b><span>' + NEXT_THU + '</span></span>' + logo('stripe') + '</div>' +
       '<div class="ph-seg"><span>All<small>12</small></span><span>Interviews<small>3</small></span><span>Applied<small>9</small></span></div>' +
       '<ul class="ph-list">' + TRACK.map(function (r, i) {
         return '<li class="ph-row">' + logo(r[0]) + '<span class="ph-row-t"><b>' + r[1] + '</b><span' + (i ? '' : ' class="now"') + '>' + (i ? CO[r[0]][0] + ', ' + r[4] : r[4] + ', ' + CO[r[0]][0]) + '</span></span><span class="ph-chip ' + r[2] + '">' + r[3] + '</span></li>';
