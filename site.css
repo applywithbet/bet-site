@@ -786,6 +786,8 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 .sf-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 0; border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent) 1;
   font-size: 0.78rem; font-weight: 500; color: var(--muted); }
 .sf-bottom p { margin: 0; }
+/* Under 1080px the footer stands on the page's text line (16px + 8px), and its big mark fills that width */
+@media (max-width: 1079px) { .landing:not(.is-demo-page) .site-foot-in { width: calc(100vw - 48px); } .landing:not(.is-demo-page) .sf-mark { font-size: clamp(7rem, calc((100vw - 48px) * 0.412), 31rem); } }
 @media (max-width: 960px) { .sf-top { gap: 32px; padding: 72px 0 56px; } .sf-cols { gap: 32px; } }
 @media (max-width: 760px) { .sf-top { flex-direction: column; gap: 36px; padding: 56px 0 48px; } .sf-cols { width: 100%; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: 20px; } }
 @media (max-width: 600px) { .sf-top { gap: 28px; padding: 48px 0 40px; } .sf-cols { gap: 16px; } .sf-col { gap: 12px; } .sf-col a { padding-block: 2px; } .sf-bottom { flex-wrap: wrap; gap: 6px 16px; } .site-foot { margin-top: 80px; } }

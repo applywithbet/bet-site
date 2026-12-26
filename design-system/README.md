@@ -1,6 +1,6 @@
 Bet is a job board that applies for you, and everything it ships should look like one product: the website, the dashboard, the Chrome extension and the app. This is that look, taken from the Bet site (applywithbet.com) value for value. Read this page first, then `USING.md` for how to load the files, then the component guidelines.
 
-**In one breath:** a light grey page (`bg`) with white rounded panels (`surface`) that stand clear of it and neutral black ink (`ink`); one blue (`primary`) that only ever means something; Google Sans Flex for headings and Roboto for text; pills for every control; liquid glass for the few things that float; one soft colour field, never anywhere near a form; every icon drawn as pixel art; and a crew of three pixel characters, Bloop, Eco and Tango, standing for everything Bet does by itself. Motion arrives once and settles.
+**In one breath:** a light grey page (`bg`) with white rounded panels (`surface`) that stand clear of it and neutral black ink (`ink`); at most one ink card on a screen, a step deeper than the cards beside it (near black in dark, soft grey in light), for the thing on offer; a two-tone title at the top of a sheet; one blue (`primary`) that only ever means something; Google Sans Flex for headings and Roboto for text; pills for every control; liquid glass for the few things that float; one soft colour field, never anywhere near a form; every icon drawn as pixel art; and a crew of three pixel characters, Bloop, Eco and Tango, standing for everything Bet does by itself. Motion arrives once and settles.
 
 ## Voice and copy
 
@@ -28,8 +28,10 @@ All colours are tokens with a light and a dark value. Use the token, never the h
 - **Text:** `ink` for text and titles; `muted` for descriptions, meta lines, labels and inactive tabs. Both read at 4.5:1 or better on `bg`, `surface` and `tint` in both themes.
 - **Lines:** shades of ink, not greys: `hairline` (6%) between cards, `tile-line` (8%) for panel edges and tag outlines, `field-line` (16%) for outlined fields and the outline button, `line` for solid rules. Every divider fades out at both ends.
 - **Blue means something.** `primary` is for links, the current item in a list, the accent words of a heading, focus rings, progress, the big number. Its fills are `primary-soft` (with `on-primary-soft` text). Don't paint panels or big areas blue.
+- **Text actions in a panel** ("Have a code?", "Change card", "Manage") are `.bet-link`: ink with a soft line under it that firms up on hover. Links inside running text stay `primary`.
 - **One accent word per heading.** A section heading may set its last phrase in `primary` ("The future of *applying to jobs*"). Only the hero headline and a line on the colour field use `hero-accent` (purple) for their accent word, at 700.
 - **Dark fills are neutral black.** The main button is `ink` with `on-ink` text. Never a near-black purple or navy for buttons, text or shadows; that reads as generic. Shadows are neutral (`rgb 20 20 20`); use the `shadow-*` tokens.
+- **The ink card** (`.bet-card-ink`, the `ink-panel-*` tokens) is the one panel a step deeper than the cards beside it: near black beside the dark theme's grey cards, a soft grey beside the light theme's white ones, so it stands out the same quiet amount in both and its pill does the shouting (Dec 15, 2026: a black card in light and a white one in dark were both too loud). Lit softly from the top left. It holds the thing on offer and its main action (Bet Pro on the plan sheet), or a page's headline numbers and the next step (the Tracker's applications, the Resume's ATS score, the invite count). At most one on a screen, always beside the page's own cards. On it the main action is the pill in the page's opposite colour (white in dark, black in light), tags take the card's tag fill and words take the card's ink (`on-ink-panel`, `ink-panel-muted`).
 - **Status:** chips pair a soft fill with its ink: `chip-green` (interview, done), `chip-blue` (applied, new), `chip-purple` (things Bet did), `chip-amber` (kept as a token, but not used: no yellow or amber text anywhere, it reads as vibecoded; "needs a look" is ink on `tint`), `chip-red` (closed, failed). Always with a word, never colour alone. `err` is error text and invalid borders.
 - **No status dots.** A small coloured dot as status (a green "live" dot with a halo, a flat red "not connected" dot, colour-key dots on tiles) reads as generated. Say it in words ("Last search 10 minutes ago", "Extension not connected"), show a pixel glyph (the `check` in `muted` for "Saved"), or show nothing.
 - **The colour field** (`hero-base` with `hero-a` blue, `hero-b` lilac, `hero-c` lavender, `hero-d` periwinkle) is the brand's only gradient. It appears in a hero, a sign-off tile and a showcase panel. It stays smooth (never stepped or pixelated) and it never sits behind a form, a dialog, a job posting or the careers page. No green in it or in any brand gradient (a mint `hero-c` was tried and read as vibecoded); green is for status chips only.
@@ -43,6 +45,8 @@ Two families: **Google Sans Flex** (`--font-display`) for headings, names, label
 
 - **Two weights carry everything.** 500 for large display headings (`hero`, `display`, `headline`, `section`, `step`, `stat`) and for UI (buttons, tabs, labels, names, chips). 700 (`--title-weight`) for titles at card scale and below (`title-xl` to `title-sm`, `app-title`), the wordmark, the "bet." bubble and accent words. If something looks too bold, it's probably a big heading set at 700.
 - Display text is tight: letter-spacing from -0.01em (labels) to -0.06em (the big number), line-height 0.9 to 1.2. Headings use `text-wrap: balance`, paragraphs `pretty`.
+- **Two-tone titles** are a rare voice, kept for the plan sheet's head: the state in grey (`.bet-title-lead`, `title-lead`), then what it means in ink: "Free plan. Here's what's left." Display face at 500, tight (-0.038em). Page, tab, section and other sheets' titles are one colour (Dec 15, 2026: it reads corny when it's everywhere); card titles stay one colour too. The grey half reads at 3:1 or better at title sizes.
+- In a well (see Surfaces) card titles are `.bet-card-title`: display at 500, 1.5rem, the same voice as the two-tone title above them.
 - Running text: 16px at 1.5 (descriptions 1.7), at most `measure` (62ch). Secondary text is `muted`, not smaller.
 - Product screens use the app scale: `app-title` 25px, `app-heading` 21px, `app-body` 14px, `app-meta` 12.5px.
 - Big sizes are fluid (`clamp`, see each style's usage). Inputs are 16px so phones don't zoom. Numbers that line up use tabular figures.
@@ -51,7 +55,7 @@ Two families: **Google Sans Flex** (`--font-display`) for headings, names, label
 ## Shape, space and layout
 
 - **Pills for controls.** Buttons, tabs, chips, tags, the top bar, the search bar and Yes/No choices are all `radius-pill`.
-- **Radius by role:** `radius-tray` 32 (form tray), `radius-app-card` 30 (job card), `radius-sheet` 28, `radius-tile` 24 (tiles, panels, bubbles), `radius-list` 22, `radius-row` 18, `radius-panel` 16 (inner panels, accordion items, video frames, drop zones), `radius-field` 12, `radius-sm` 10. Phones step the big ones down (24 to 20, 28 to 22).
+- **Radius by role:** `radius-dialog` 36 (a wide sheet dialog), `radius-tray` 32 (form tray), `radius-app-card` 30 (job card), `radius-sheet` 28, `radius-tile` 24 (tiles, panels, bubbles), `radius-list` 22, `radius-row` 18, `radius-panel` 16 (inner panels, accordion items, video frames, drop zones), `radius-field` 12, `radius-sm` 10. Phones step the big ones down (24 to 20, 28 to 22).
 - **Bands:** the widest content is `band` (1240px, `min(1240px, 100vw - 40px)`) with side padding `clamp(20px, 4vw, 50px)`; a reading column is `column` (960px); a form or FAQ is `form-width` (720px). Sticky columns stop at `sticky-top` (92px), under the floating bar.
 - **Space over lines.** Group with whitespace and alignment. A panel gets at most one line inside it. Never build a grid of hairlines or a directory of boxed rows.
 - **One clear structure per section**, modelled on a polished reference (Salix, Rogo, Ashby, Harmonic). No stacks of identical cards "demo after demo", no numbered badges, step pills or "what happens next" chips unless the content really is a sequence.
@@ -61,6 +65,7 @@ Two families: **Google Sans Flex** (`--font-display`) for headings, names, label
 ## Surfaces and depth
 
 - **Solid panels:** Tile (bento box with a masked 1.5px edge that glows blue near the pointer), Card (a big raised panel), Sheet (lifts off what's behind with a top-only shadow), Tray + Panel (forms). Content lives on these.
+- **The well:** inside a sheet or a wide dialog, a soft recess (`.bet-well`, the page grey mixed into white) holds two or three cards side by side, 12px apart and 12px from its edge: white well cards (`.bet-well-card`, a ring and a hair of shadow) and at most one ink card. It is the plan sheet's layout: the two-tone title and the tabs on top, the week's counts in a white card with purple to blue meters, Bet Pro in the ink card with the white pill (see Well).
 - **Liquid glass** is for what floats over the page or controls it: the top bar or the app's sidebar, the second button, feature pills, the search bar and filter pills, a numbers strip that opens a view, the status bar, menus and open dropdowns, toasts, and the tab of a panel that has slid away. **Content is solid:** job cards, news panels, goals, stage tiles, tables, Bet's card and empty states. Glass on every panel was tried and read as overused; choose it with taste. The recipe is fixed (see Glass): tint gradient `glass-a` to `glass-b`, `blur(16px) saturate(1.8)`, a rim light and a sheen lit from the top left (the light stays there; it does not follow the pointer), a hairline `glass-edge`, `shadow-glass`. In Chromium on desktop every small piece of glass bends what is behind its rim like the edge of a lens, with a little colour split; a pane that changes size (the sidebar) keeps the frost without the bend. Glass squashes when pressed, lifts on hover, lands like a drop and flexes with the scroll. Never make a whole page out of glass.
 - **The current tab** gets the lens: a brighter drop of glass that slides between tabs with a stretchy leading and trailing edge.
 - **Shadows** come only from the `shadow-*` tokens. Media frames use `shadow-media`; dragging uses `shadow-lift` faded in as opacity.
@@ -74,6 +79,7 @@ Every icon is pixel art. There are no outline icon sets, no emoji and no sparkle
 - They come alive a pixel at a time: they draw in the first time they're seen, glyphs turn blue on hover, tile icons redraw when their card is pointed at, and pairs swap (copy and tick, sun and moon, chevron down and up). With reduced motion they are simply there.
 - Draw new ones in the same grammar: square pixels, crisp edges, two-pixel stair-step diagonals, a draw order (`--i`) that follows the stroke. Check them at 21px; ideas that don't read at 5x5 (an envelope, a bell) get a different picture.
 - Glyphs added for the products: close, search, plus, minus, more, person, trash, pause, star, bookmark, undo, pencil, mail, gift.
+- A tag may carry a glyph before its word (`check` beside "Cancel anytime", `lock` beside "Pay right here"), at 11px.
 - Company logos stay the companies' own marks (`.bet-logo`), never redrawn or recoloured; with no mark, initials. Never invent a logo.
 - Bet's own actions show the crew member who does them, not a generic AI symbol: Bloop on "Apply with Bet", "Drafted by Bet", the marker on fields it filled and the status bar; Eco on the search and new jobs; Tango on the tracker and goals.
 
@@ -128,7 +134,9 @@ Each of these was built and rejected. Don't bring them back.
 
 - Near-black purple or navy (`#1b1840`-style) for buttons, text or shadows.
 - A pixelated or stepped version of the colour field.
-- Gradients, glows, swirls, kickers or two-tone headlines behind or inside forms and dialogs; dark purple job pages.
+- The colour field, glows, swirls or kickers behind or inside forms and dialogs; dark purple job pages. (A two-tone title and the one ink card belong to the system since Dec 15, 2026: see Well.)
+- More than one ink card on a screen, or an ink card in a colour (purple, navy, the colour field).
+- Two-tone titles (a grey lead, then a blurb in ink) on page titles, tabs, account sections or more than one sheet.
 - Hairline systems: grids of lines, boxed directory rows, many dividers in one panel.
 - Logos in moving carousels or tickers.
 - Stacks of identical demo cards with chips, numbered step badges and connector pills.

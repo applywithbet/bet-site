@@ -524,11 +524,11 @@
   .pocket {
     --pp: 14px;
     --ph-top: 76px;
-    padding: 36px 16px 8px;
+    padding: 36px 0 8px;                        /* the panel ends on the cards' lines here too; the words sit 8px in, as What is Bet does */
   }
   .pocket .pocket-story { flex-direction: column; align-items: stretch; gap: 0; }
   .pocket .pocket-text { display: contents; }
-  .pocket .pocket-h { order: -2; position: relative; z-index: 3; margin-bottom: 22px; font-size: 1.75rem; }
+  .pocket .pocket-h { order: -2; position: relative; z-index: 3; margin-bottom: 22px; padding-inline: 8px; font-size: 1.75rem; }
   .pocket .pocket-h em { display: inline; }   /* one line on phones, as the demos heading is here */
   .pocket .pocket-stage {              /* the phone pins under the top bar; the steps scroll up beneath it and fade out */
     order: -1;
@@ -539,7 +539,7 @@
   .pocket .pocket-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 80px; background: var(--bg); pointer-events: none; }
   .pocket .pocket-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 36px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
   .pocket .phone-panel { border-radius: 20px; }   /* the tiles' phone radius */
-  .pocket .pk-steps { padding: 0; }
+  .pocket .pk-steps { padding: 0 8px; }
   .pocket .pk-step-in { gap: 10px; }
   .pocket .pk-step h3 { font-size: 1.45rem; }
   .pocket .pk-step p { font-size: 0.98rem; line-height: 1.5; }
