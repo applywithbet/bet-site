@@ -33,9 +33,9 @@
 </head>
 <body class="bet-base bet-page landing" id="top">
 <!-- The top bar, on the desk's edges: the lockup; what people look for before they start (How it works and Get
-     started, each lit while you're in it, and the demo page's tour); then the theme switch as a bare icon and the main
-     way in, Book a demo (Bet isn't in the Chrome Web Store yet, so nothing here installs it or signs in). Under
-     720px the places fold into a menu. Glass and a hairline once the page scrolls. -->
+     started, each lit while you're in it, and the demo page's tour); then the theme switch as a bare icon, Book a demo
+     in glass for career centers and teams (from 1100px; in the menu under 720px), and the main way in, Add to Chrome
+     (the Chrome Web Store listing, in a new tab). Under 720px the places fold into a menu. Glass and a hairline once the page scrolls. -->
 <header class="site-bar" id="siteBar">
   <span class="site-pane" data-bet-glass="still" aria-hidden="true"></span>
   <a class="site-brand" href="index.html#top" aria-label="Bet, home"><span class="site-logo" data-landing-mascot aria-hidden="true"></span><span class="site-mark" aria-hidden="true">bet</span></a>
@@ -43,10 +43,12 @@
     <a class="site-link" href="#how-it-works">How it works</a>
     <a class="site-link" href="demo.html#videos">Tour</a>
     <a class="site-link" href="#get-started">Get started</a>
+    <a class="site-link is-menu-only" href="demo.html">Book a demo</a>
   </nav>
   <div class="site-end">
     <button class="bet-icon-btn bet-theme-toggle site-theme" id="siteTheme" type="button" aria-label="Switch between light and dark"></button>
-    <a class="site-cta" href="demo.html">Book a demo</a>
+    <a class="site-demo" href="demo.html" data-bet-glass>Book a demo</a>
+    <a class="site-cta" href="https://chromewebstore.google.com/detail/ldnhjnefobmnpfoonkdnnpmolkpihopb" target="_blank" rel="noopener" aria-label="Add to Chrome (opens the Chrome Web Store in a new tab)">Add to Chrome</a>
     <button class="site-menu" id="siteMenu" type="button" aria-expanded="false" aria-controls="siteNav">Menu<span data-landing-glyph="chevron-down"></span></button>
   </div>
 </header>
@@ -56,10 +58,10 @@
     <div class="hero-copy">
       <h1 id="heroTitle">Your job search, automated.</h1>
       <div class="hero-acts">
-        <a class="go" href="demo.html">Book a demo</a>
-        <a class="go is-ghost" href="demo.html#videos" data-bet-glass>Watch the tour</a>
+        <a class="go" href="https://chromewebstore.google.com/detail/ldnhjnefobmnpfoonkdnnpmolkpihopb" target="_blank" rel="noopener" aria-label="Add to Chrome (opens the Chrome Web Store in a new tab)">Add to Chrome</a>
+        <a class="go is-ghost" href="demo.html" data-bet-glass>Book a demo</a>
       </div>
-      <p class="hero-note">Coming soon to the Chrome Web Store.</p>
+      <p class="hero-note">Bet is invite only right now.</p>
     </div>
     <!-- The laptop, front on: the aluminium edge, the black glass with its notch and camera, and the screen. It rises
          into place and the screen wakes, then the desk on it is in use (site.js): Apply with Bet on the top job,
@@ -276,17 +278,18 @@
   </div>
 </section>
 
-  <!-- Two ways in, side by side: for the job seeker (Bet isn't in the Chrome Web Store yet: watch the tour, and a
-       look at the Tracker) and for career centers and teams (Book a demo, or copy the email) -->
+  <!-- Two ways in, side by side: for the job seeker (Add to Chrome, which needs a friend's invite link to sign in,
+       or watch the tour, and a look at the Tracker) and for career centers and teams (Book a demo, or copy the email) -->
   <section class="ways" id="get-started" aria-labelledby="waysTitle">
     <h2 class="ways-title" id="waysTitle" data-reveal>Get started.</h2>
     <div class="ways-grid">
       <article class="way is-you" data-reveal style="--d:0.06s">
         <span class="way-tag">For job seekers</span>
-        <h3>Coming soon to Chrome.</h3>
-        <p>Watch the tour to see it at work.</p>
+        <h3>Start applying today.</h3>
+        <p>Add Bet to Chrome, then sign in with a friend's invite link.</p>
         <div class="way-acts">
-          <a class="go" href="demo.html#videos">Watch the tour</a>
+          <a class="go" href="https://chromewebstore.google.com/detail/ldnhjnefobmnpfoonkdnnpmolkpihopb" target="_blank" rel="noopener" aria-label="Add to Chrome (opens the Chrome Web Store in a new tab)">Add to Chrome</a>
+          <a class="go is-ghost" href="demo.html#videos" data-bet-glass>Watch the tour</a>
         </div>
       <div class="trk" aria-hidden="true">
         <div class="trk-panel">
@@ -328,6 +331,7 @@
           <a href="#how-it-works">How it works</a>
           <a href="demo.html#videos">Demo videos</a>
           <a href="#phone">Mobile app</a>
+          <a href="https://chromewebstore.google.com/detail/ldnhjnefobmnpfoonkdnnpmolkpihopb" target="_blank" rel="noopener" aria-label="Add to Chrome (opens the Chrome Web Store in a new tab)">Add to Chrome</a>
         </div>
         <div class="sf-col" data-reveal style="--d:0.14s">
           <p class="sf-col-title">Company</p>

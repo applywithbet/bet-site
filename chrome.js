@@ -1,6 +1,6 @@
 // The parts every page of applywithbet.com shares, with no other script needed: the top bar's glass once the page
-// scrolls, the menu under 720px, and the copy-email pills. (Bet isn't in the Chrome Web Store yet, so no page has Add
-// to Chrome or Sign in.)
+// scrolls, the menu under 720px, and the copy-email pills. Add to Chrome is a plain link to the Chrome Web Store
+// listing in each page, so it works before this script runs. (No page has Sign in yet.)
 
 // ---------- The entrance waits for a quiet first frame ----------
 // The main page's head moves in as it loads (site.css). If the page hasn't been painted yet, html.js-intro holds that

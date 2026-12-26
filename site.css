@@ -498,14 +498,18 @@ html.js-intro:not(.is-ready) .mac-sheen { animation-play-state: paused, running;
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- The bar: the dark pill (Book a demo), the page you're on, and the menu under 720px ---------- */
+/* ---------- The bar: Book a demo in glass beside the dark pill (Add to Chrome), the page you're on, and the menu
+   under 720px ---------- */
+/* Book a demo is a glass pill (data-bet-glass) from 1100px; under 720px it is a link in the menu */
+.landing .site-demo { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: var(--radius-pill); color: var(--ink); font-weight: 500; text-decoration: none; transition: transform 0.6s var(--ease-spring), background-color var(--dur, 0.2s) ease, box-shadow var(--dur, 0.2s) ease; }
 /* The page you're on, or the part of this page you're in (chrome.js lights it as you scroll) */
 .landing .site-link[aria-current] { background: var(--glass-lens); box-shadow: var(--shadow-lens); }
 .site-link.is-menu-only, .site-menu { display: none; }
 .site-menu { align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--glass-lens); box-shadow: var(--shadow-lens); color: var(--ink); font: 500 0.9rem/1 var(--font-body); cursor: pointer; }
 .site-menu .bet-pxi { width: 12px; height: 12px; transition: rotate 0.25s ease; }
 .site-menu[aria-expanded="true"] .bet-pxi { rotate: 180deg; }
-.landing .site-cta, .site-menu, .landing .go { white-space: nowrap; }
+.landing .site-cta, .landing .site-demo, .site-menu, .landing .go { white-space: nowrap; }
+@media (max-width: 1099px) { .landing .site-demo { display: none; } }
 @media (max-width: 719px) {
   .site-menu { display: inline-flex; }
   .site-theme { display: none; }
